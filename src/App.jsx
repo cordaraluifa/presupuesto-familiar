@@ -111,6 +111,7 @@ function Shell({ user, householdId, households, switchTo }) {
   const [month, setMonth] = useState(monthOf());
   const [toast, setToast] = useState('');
   const [editing, setEditing] = useState(null);
+  const [detail, setDetail] = useState(null);
 
   const notify = (msg) => { setToast(msg); setTimeout(() => setToast(''), 2200); };
   const go = (t) => { if (t !== 'nuevo') setEditing(null); setTab(t); window.scrollTo(0, 0); };
@@ -121,7 +122,7 @@ function Shell({ user, householdId, households, switchTo }) {
     return <ConnectionError detail={data.error} onRetry={data.reload} />;
   }
 
-  const props = { data, user, month, setMonth, go, notify, edit, households, switchTo };
+  const props = { data, user, month, setMonth, go, notify, edit, households, switchTo, detail, setDetail };
   return (
     <>
       {tab === 'resumen' && <Resumen {...props} />}
@@ -134,7 +135,7 @@ function Shell({ user, householdId, households, switchTo }) {
           <div className="nav-inner">
             {TABS.map((t) => (
               <button key={t.key} className={t.fab ? 'fab' : ''} aria-label={t.fab ? 'Añadir movimiento' : undefined}
-                aria-current={tab === t.key ? 'page' : undefined} onClick={() => { setEditing(null); go(t.key); }}>
+                aria-current={tab === t.key ? 'page' : undefined} onClick={() => { setEditing(null); if (t.key === 'resumen') setDetail(null); go(t.key); }}>
                 <t.icon />{!t.fab && t.label}
               </button>
             ))}

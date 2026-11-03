@@ -108,3 +108,8 @@ th { font-size: 12px; font-weight: 600; color: var(--muted); border-top: 0; }
 .sheet { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom)); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; z-index: 20; }
+
+.tap { background: none; border: 0; padding: 0; text-align: left; width: 100%; cursor: pointer; color: inherit; font: inherit; border-radius: 12px; }
+.tap:hover { background: rgba(0,0,0,0.025); }
+.tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.alert.tap { background: #fff; padding: 14px 16px; border-radius: 16px; }
