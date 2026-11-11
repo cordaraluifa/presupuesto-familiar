@@ -16,15 +16,48 @@
     <title>Presupuesto Familiar</title>
   </head>
   <body>
-    <div id="root"></div>
+    <style>
+      html, body { background: #F3F4F0; color: #16201B; margin: 0; }
+      #boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; font-family: system-ui, sans-serif; text-align: center; }
+      #boot p { margin: 0; max-width: 320px; font-size: 15px; line-height: 1.4; }
+      #boot button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: #1F5C46; color: #fff; font: 700 15px system-ui, sans-serif; cursor: pointer; }
+      #boot .hide { display: none; }
+    </style>
+    <div id="root"><div id="boot">
+      <p id="boot-msg">Cargando…</p>
+      <button id="boot-btn" class="hide" type="button">Recargar la app</button>
+    </div></div>
     <script>
-      window.addEventListener('error', function (e) {
-        var r = document.getElementById('root');
-        if (r && !r.children.length) {
-          r.innerHTML = '<div style="padding:24px;font-family:system-ui;color:#B23A2B"><b>Error al iniciar la app:</b><br></div>';
-          r.firstChild.appendChild(document.createTextNode(String(e.message || e.error)));
+      (function () {
+        // Si la app no arranca (versión antigua en caché, fallo de red…), mostrar un aviso
+        // con un botón que fuerza la descarga de la versión nueva, en vez de una pantalla vacía.
+        var shown = false;
+        function show(text) {
+          if (shown) return;
+          var msg = document.getElementById('boot-msg');
+          var btn = document.getElementById('boot-btn');
+          if (!msg || !btn) return; // la app ya arrancó
+          shown = true;
+          msg.textContent = text;
+          btn.className = '';
         }
-      });
+        function hardReload() {
+          var done = function () { location.replace(location.pathname + '?v=' + Date.now()); };
+          try {
+            var jobs = [];
+            if (window.caches) jobs.push(caches.keys().then(function (k) { return Promise.all(k.map(function (n) { return caches.delete(n); })); }));
+            if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
+            Promise.all(jobs).then(done, done);
+          } catch (e) { done(); }
+        }
+        document.addEventListener('click', function (e) { if (e.target && e.target.id === 'boot-btn') hardReload(); });
+        window.addEventListener('error', function (e) {
+          var t = e.target;
+          if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) { if (String(t.src || t.href).indexOf(location.host) !== -1) show('No se pudo cargar la última versión de la app.'); }
+          else show('Error al iniciar la app: ' + (e.message || ''));
+        }, true);
+        setTimeout(function () { show('La app está tardando más de lo normal en abrir.'); }, 12000);
+      })();
     </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
