@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../supabase.js';
 import MonthPicker from '../components/MonthPicker.jsx';
+import Reparto from './Reparto.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { monthStats } from '../lib/useData.js';
 import { GROUPS, OUTFLOW, money, addMonths, monthLabel, parseAmount } from '../lib/format.js';
@@ -16,6 +17,7 @@ export default function Presupuesto({ data, month, setMonth, notify }) {
     : data.budgets.filter((b) => b.month < month).map((b) => b.month).sort().pop() || prev;
   const sourceBudgets = data.budgets.filter((b) => b.month === source);
 
+  const [view, setView] = useState('importes');
   const [draft, setDraft] = useState({});
   const [saving, setSaving] = useState(false);
   const [adding, setAdding] = useState(null);
@@ -105,6 +107,13 @@ export default function Presupuesto({ data, month, setMonth, notify }) {
         <h1 style={{ marginLeft: 6 }}>Presupuesto</h1>
       </header>
 
+      <div className="seg" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }} role="group" aria-label="Apartado">
+        <button type="button" aria-pressed={view === 'importes'} onClick={() => setView('importes')}>Importes</button>
+        <button type="button" aria-pressed={view === 'reparto'} onClick={() => setView('reparto')}>Reparto entre los dos</button>
+      </div>
+
+      {view === 'reparto' ? <Reparto data={data} month={month} /> : (<>
+
       <div className="row">
         <button className="btn ghost" style={{ flex: 1 }} onClick={copyPrev}>Copiar de {monthLabel(source).split(' ')[0].toLowerCase()}</button>
         <button className="btn" style={{ flex: 1, minHeight: 44, fontSize: 13 }} disabled={!dirty || saving} onClick={save}>{saving ? 'Guardando…' : dirty ? 'Guardar cambios' : 'Guardado'}</button>
@@ -175,6 +184,7 @@ export default function Presupuesto({ data, month, setMonth, notify }) {
         );
       })}
       <p className="small" style={{ textAlign: 'center' }}>Toca el nombre de una partida para renombrarla.</p>
+      </>)}
     </main>
   );
 }
