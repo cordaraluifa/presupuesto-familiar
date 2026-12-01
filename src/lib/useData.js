@@ -51,6 +51,7 @@ export function useHouseholdData(householdId) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions', filter: `household_id=eq.${householdId}` }, debounced)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'budgets', filter: `household_id=eq.${householdId}` }, debounced)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'categories', filter: `household_id=eq.${householdId}` }, debounced)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'households', filter: `id=eq.${householdId}` }, debounced)
       .subscribe();
     const onFocus = () => load();
     window.addEventListener('focus', onFocus);

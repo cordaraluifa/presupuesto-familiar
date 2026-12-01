@@ -174,3 +174,20 @@ begin
   begin alter publication supabase_realtime add table public.budgets;      exception when others then null; end;
   begin alter publication supabase_realtime add table public.categories;   exception when others then null; end;
 end $$;
+
+-- ---------- Reparto (ver también migration-reparto.sql) ----------
+
+alter table public.categories add column if not exists payer uuid references auth.users(id) on delete set null;
+alter table public.categories add column if not exists in_split boolean not null default true;
+
+alter table public.households add column if not exists split_mode text not null default 'igual'
+  check (split_mode in ('igual', 'ingresos', 'manual'));
+alter table public.households add column if not exists split_pct numeric not null default 50;
+alter table public.households add column if not exists split_groups text[] not null default '{fijos,deudas}';
+
+do $$
+begin
+  begin alter publication supabase_realtime add table public.households; exception when others then null; end;
+end $$;
+
+notify pgrst, 'reload schema';

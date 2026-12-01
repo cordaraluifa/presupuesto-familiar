@@ -112,7 +112,7 @@ export default function Presupuesto({ data, month, setMonth, notify }) {
         <button type="button" aria-pressed={view === 'reparto'} onClick={() => setView('reparto')}>Reparto entre los dos</button>
       </div>
 
-      {view === 'reparto' ? <Reparto data={data} month={month} /> : (<>
+      {view === 'reparto' ? <Reparto data={data} month={month} notify={notify} /> : (<>
 
       <div className="row">
         <button className="btn ghost" style={{ flex: 1 }} onClick={copyPrev}>Copiar de {monthLabel(source).split(' ')[0].toLowerCase()}</button>
